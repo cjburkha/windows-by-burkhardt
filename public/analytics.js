@@ -8,9 +8,22 @@ function gtag(){dataLayer.push(arguments);}
     return;
   }
 
+  // Manual smoke-test kill switch: open any page with ?noga=1 to disable GA
+  // on this device from then on (persists in localStorage); ?noga=0 re-enables.
+  // For automated tests the webdriver/debug_mode path below already applies.
+  try {
+    var qs = new URLSearchParams(window.location.search);
+    if (qs.has('noga')) {
+      if (qs.get('noga') === '0') localStorage.removeItem('wbb_noga');
+      else localStorage.setItem('wbb_noga', '1');
+    }
+    if (localStorage.getItem('wbb_noga') === '1') return;
+  } catch (e) { /* localStorage unavailable — treat as normal visitor */ }
+
   // Playwright (and all WebDriver-based automation) sets navigator.webdriver = true.
-  // Use debug_mode so GA4 routes these sessions to DebugView only,
-  // excluding them from standard reports.
+  // Use debug_mode so GA4 tags these sessions as developer traffic (visible in
+  // DebugView; excluded from reports once the Developer-traffic data filter is
+  // set to Active in GA4 Admin → Data filters).
   var isAutomated = !!navigator.webdriver;
 
   // GA4 measurement ID is injected per-tenant via <meta name="wbb-ga4-id">.

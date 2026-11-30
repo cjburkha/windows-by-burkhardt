@@ -12,3 +12,6 @@ build/
 coverage/
 
 /generated/prisma
+
+# Local working data — not tracked
+data/
